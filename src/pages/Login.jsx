@@ -1,0 +1,64 @@
+import React, { useState } from 'react'
+import { DEMO, supabase } from '../lib/db.js'
+import { useStore } from '../lib/store.jsx'
+import { BRAND } from '../brand.js'
+import Logo from '../components/Logo.jsx'
+
+export default function Login() {
+  const { enterDemo } = useStore()
+  const [mode, setMode] = useState('in')
+  const [f, setF] = useState({ email: '', password: '', name: '' })
+  const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false)
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+
+  async function submit(e) {
+    e.preventDefault(); setMsg(''); setBusy(true)
+    try {
+      if (mode === 'in') {
+        const { error } = await supabase.auth.signInWithPassword({ email: f.email, password: f.password }); if (error) throw error
+      } else if (mode === 'up') {
+        const { data, error } = await supabase.auth.signUp({ email: f.email, password: f.password, options: { data: { full_name: f.name } } }); if (error) throw error
+        if (!data.session) setMsg('Account created. Check your email to confirm it, then sign in.')
+      } else {
+        const { error } = await supabase.auth.resetPasswordForEmail(f.email, { redirectTo: location.origin + location.pathname }); if (error) throw error
+        setMsg('If that email exists, a reset link is on its way.')
+      }
+    } catch (err) { setMsg(err.message) } finally { setBusy(false) }
+  }
+
+  return (
+    <div className="login">
+      <div className="login-art">
+        <div className="logo-box"><Logo full size={64} /></div>
+        <h2>Every rupee in, every rupee out — in one place.</h2>
+        <ul><li>Bank & cash-in-hand balances, live</li><li>Money in, money out, transfers</li><li>Client deals: received, remaining, spent</li><li>Profit & loss, balance sheet, ledgers</li></ul>
+        <svg className="route" viewBox="0 0 400 120" aria-hidden="true"><path d="M10 100 C120 100 110 30 200 30 S300 90 390 20" fill="none" stroke="#13c4a3" strokeWidth="4" strokeDasharray="8 10" strokeLinecap="round"/><circle cx="10" cy="100" r="8" fill="#fff"/><circle cx="390" cy="20" r="8" fill="#f4b942"/></svg>
+      </div>
+      <div className="login-form">
+        <form className="card" onSubmit={submit}>
+          <h3>{mode === 'in' ? 'Sign in' : mode === 'up' ? 'Request access' : 'Reset password'}</h3>
+          {DEMO ? (
+            <>
+              <p className="muted">The online database isn't connected yet, so this is a demo with sample data that lives only in this browser.</p>
+              <button type="button" className="btn primary full" onClick={enterDemo}>Enter demo</button>
+            </>
+          ) : (
+            <>
+              {mode === 'up' && <label className="field"><span>Full name</span><input value={f.name} onChange={set('name')} required /></label>}
+              <label className="field"><span>Email</span><input type="email" value={f.email} onChange={set('email')} required autoComplete="email" /></label>
+              {mode !== 'reset' && <label className="field"><span>Password</span><input type="password" value={f.password} onChange={set('password')} required minLength={6} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} /></label>}
+              {msg && <p className="note">{msg}</p>}
+              <button className="btn primary full" disabled={busy}>{busy ? 'Please wait…' : mode === 'in' ? 'Sign in' : mode === 'up' ? 'Create account' : 'Send reset link'}</button>
+              <div className="row-links">
+                {mode !== 'in' && <button type="button" className="link" onClick={() => setMode('in')}>Back to sign in</button>}
+                {mode === 'in' && <button type="button" className="link" onClick={() => setMode('up')}>Request access</button>}
+                {mode === 'in' && <button type="button" className="link" onClick={() => setMode('reset')}>Forgot password?</button>}
+              </div>
+            </>
+          )}
+        </form>
+        <p className="muted small">© {new Date().getFullYear()} {BRAND.name}</p>
+      </div>
+    </div>
+  )
+}
