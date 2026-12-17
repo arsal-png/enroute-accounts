@@ -146,3 +146,11 @@ insert into public.accounts (id, code, name, type, subtype) values
   ('acc-5950','5950','Travel & Transport','expense',null),
   ('acc-5990','5990','Miscellaneous','expense',null)
 on conflict (id) do nothing;
+
+-- ---------- API access (signed-in users only; RLS above decides what each role may do) ----------
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.accounts, public.contacts, public.transactions, public.journals, public.settings to authenticated;
+grant select, update on public.profiles to authenticated;
+grant select on public.audit_log to authenticated;
+revoke all on public.accounts, public.contacts, public.transactions, public.journals, public.settings, public.profiles, public.audit_log from anon;
+grant execute on function public.my_role() to authenticated;
