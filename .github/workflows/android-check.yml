@@ -1,4 +1,4 @@
-# Checks the signed app: signature, alignment, then installs and opens it on a simulated phone.
+# Checks the signed app: signature, alignment, then installs and opens it on a simulated phone against the live site.
 name: Android check
 on:
   push:
