@@ -101,20 +101,3 @@ export function clientSummary(data, contact) {
   const deal = +contact.deal_value || 0
   return { deal, received, remaining: Math.max(deal - received, 0), spent, balance: received - spent, profit: deal - spent, tx }
 }
-
-export function monthlySeries(data, months = 6) {
-  const out = []
-  const now = new Date()
-  for (let i = months - 1; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-    out.push({ key, label: d.toLocaleDateString('en-US', { month: 'short' }), in: 0, out: 0 })
-  }
-  const idx = Object.fromEntries(out.map((o, i) => [o.key, i]))
-  for (const t of data.transactions) {
-    const i = idx[(t.date || '').slice(0, 7)]; if (i === undefined) continue
-    if (t.type === 'in') out[i].in += +t.amount
-    if (t.type === 'out') out[i].out += +t.amount
-  }
-  return out
-}
