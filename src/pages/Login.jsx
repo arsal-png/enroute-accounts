@@ -31,8 +31,8 @@ export default function Login() {
     <div className="login">
       <div className="login-art">
         <div className="logo-box"><Logo full size={64} /></div>
-        <h2>Every rupee in, every rupee out — in one place.</h2>
-        <ul><li>Bank & cash-in-hand balances, live</li><li>Money in, money out, transfers</li><li>Client deals: received, remaining, spent</li><li>Profit & loss, balance sheet, ledgers</li></ul>
+        <h2>Students, attendance and accounts in one place.</h2>
+        <ul><li>Student details, documents and follow-ups</li><li>Daily check-in and check-out</li><li>Payments, receipts and slips</li><li>Bank, cash and reports</li></ul>
         <svg className="route" viewBox="0 0 400 120" aria-hidden="true"><path d="M10 100 C120 100 110 30 200 30 S300 90 390 20" fill="none" stroke="#13c4a3" strokeWidth="4" strokeDasharray="8 10" strokeLinecap="round"/><circle cx="10" cy="100" r="8" fill="#fff"/><circle cx="390" cy="20" r="8" fill="#f4b942"/></svg>
       </div>
       <div className="login-form">
@@ -42,7 +42,8 @@ export default function Login() {
             <>
               <p className="muted">The online database isn't connected yet, so this is a demo with sample data that lives only in this browser.</p>
               <button type="button" className="btn primary full" onClick={() => enterDemo('admin')}>Enter demo</button>
-              <button type="button" className="btn full" onClick={() => enterDemo('staff')}>Enter as a team member</button>
+              <button type="button" className="btn full" onClick={() => enterDemo('counsellor')}>Enter as student team</button>
+              <button type="button" className="btn full" onClick={() => enterDemo('staff')}>Enter as attendance only</button>
             </>
           ) : (
             <>

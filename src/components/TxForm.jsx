@@ -4,7 +4,7 @@ import { useStore } from '../lib/store.jsx'
 import { insert, update, remove } from '../lib/db.js'
 import { isMoney, canPayFrom } from '../lib/ledger.js'
 import { suggestCategory } from '../lib/categorize.js'
-import { today } from '../lib/format.js'
+import { today, txCode } from '../lib/format.js'
 import { Modal, Field, AccountSelect } from './ui.jsx'
 import ConfirmButton from './ConfirmButton.jsx'
 
@@ -14,7 +14,7 @@ export default function TxForm({ tx, initial = {}, onClose }) {
   const { data, reload, canEdit, isAdmin } = useStore()
   const nav = useNavigate()
   const defMoney = data.accounts.find((a) => a.subtype === 'bank')?.id || ''
-  const [f, setF] = useState({ type: 'in', date: today(), amount: '', account_id: defMoney, category_id: '', to_account_id: '', contact_id: '', ...initial, ...tx, party: tx?.party || '', description: tx?.description || '', reference: tx?.reference || '' })
+  const [f, setF] = useState({ type: 'in', date: today(), amount: '', account_id: defMoney, category_id: '', to_account_id: '', contact_id: '', ...initial, ...tx, party: tx?.party || initial.party || '', description: tx?.description || initial.description || '', reference: tx?.reference || '' })
   const [chosen, setChosen] = useState(!!(tx || initial.category_id)) // true once a person has picked the category
   const [newCat, setNewCat] = useState('')
   const [err, setErr] = useState(''); const [busy, setBusy] = useState(false)
@@ -55,7 +55,7 @@ export default function TxForm({ tx, initial = {}, onClose }) {
   const extra = <option value="new">+ New category…</option>
 
   return (
-    <Modal title={(tx ? 'Edit · ' : 'New · ') + TITLES[f.type]} onClose={onClose}>
+    <Modal title={(tx ? 'Edit · ' + txCode(tx) + ' · ' : 'New · ') + TITLES[f.type]} onClose={onClose}>
       <form onSubmit={(e) => { e.preventDefault(); save(false) }} className="form">
         <div className="seg">
           {Object.entries(TITLES).map(([k, v]) => <button type="button" key={k} className={f.type === k ? 'on ' + k : ''} onClick={() => { if (k !== f.type) { setChosen(false); setF({ ...f, type: k, category_id: '' }) } }}>{v}</button>)}

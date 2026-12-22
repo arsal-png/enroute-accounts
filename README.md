@@ -51,3 +51,10 @@ Checks: `npm run test:db` tests the database rules in a throwaway database. `npm
 - Accountants add and edit. Only admins delete, and the database enforces this. Deleted rows stay in `audit_log`.
 
 Setup: run `supabase/students.sql` after `attendance.sql`, before publishing the site. `npm test` checks the category and amount-in-words rules.
+
+## Commission and the student team login
+- A student can have a commission and who it goes to. Paying it is a Money Out entry under Referral Commissions, linked to the student.
+- Every entry has a code: RC (received), PV (paid out), TR (transfer).
+- **Student team** logins see students and attendance only. They have no access to any table; the functions in `supabase/team.sql` send and accept only the listed student fields, never deals, payments or commission.
+
+Setup: run `supabase/team.sql` after `students.sql`, before publishing the site.

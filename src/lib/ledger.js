@@ -99,5 +99,7 @@ export function clientSummary(data, contact) {
   const received = tx.filter((t) => t.type === 'in').reduce((s, t) => s + +t.amount, 0)
   const spent = tx.filter((t) => t.type === 'out').reduce((s, t) => s + +t.amount, 0)
   const deal = +contact.deal_value || 0
-  return { deal, received, remaining: Math.max(deal - received, 0), spent, balance: received - spent, profit: deal - spent, tx }
+  const commission = +contact.commission || 0
+  const commissionPaid = tx.filter((t) => t.type === 'out' && t.category_id === 'acc-5820').reduce((s, t) => s + +t.amount, 0)
+  return { deal, received, remaining: Math.max(deal - received, 0), spent, balance: received - spent, profit: deal - spent, commission, commissionPaid, commissionLeft: Math.max(commission - commissionPaid, 0), tx }
 }

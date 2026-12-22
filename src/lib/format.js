@@ -9,6 +9,8 @@ export const num = (n) => Number(n || 0).toLocaleString('en-US', { maximumFracti
 export const isoLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 export const today = () => isoLocal(new Date())
 export const fmtDate = (s) => (s ? new Date(s + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '')
+// Every entry has its own code: RC = received, PV = paid out, TR = transfer
+export const txCode = (t) => `${{ in: 'RC', out: 'PV', transfer: 'TR' }[t.type]}-${String(t.slip_no || 0).padStart(5, '0')}`
 export function downloadCSV(name, rows) {
   const csv = rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n')
   const a = document.createElement('a')

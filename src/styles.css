@@ -151,3 +151,6 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .periods{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:16px}.periods button{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:8px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.periods button.on{background:var(--navy);border-color:var(--navy);color:#fff}.periods span{margin-left:6px}
 .bar-col{min-width:0}
 @media (max-width:700px){.bars{gap:3px}.bar-col{font-size:10px}.bar-pair{gap:2px}}
+.code{font-variant-numeric:tabular-nums;font-weight:600;color:var(--navy);font-size:13px}
+.sidebar nav{align-content:start;grid-auto-rows:max-content}
+@media (min-width:900px){.stats.six{grid-template-columns:repeat(3,1fr)}}

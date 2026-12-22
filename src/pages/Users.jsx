@@ -1,11 +1,11 @@
 import React, { useState } from 'react'
 import { useStore } from '../lib/store.jsx'
-import { setProfile, DEMO } from '../lib/db.js'
+import { setProfile, setRoleByEmail, DEMO } from '../lib/db.js'
 import { teamAccount } from '../lib/attendance.js'
-import { isTeamLogin } from '../lib/username.js'
+import { isTeamLogin, toEmail } from '../lib/username.js'
 import { PageHead, Modal, Field } from '../components/ui.jsx'
 
-const ROLES = [['pending', 'Pending (no access)'], ['staff', 'Team member (attendance only)'], ['viewer', 'Viewer (sees the books)'], ['accountant', 'Accountant (adds and edits, cannot delete)'], ['admin', 'Admin (everything)'], ['disabled', 'Disabled']]
+const ROLES = [['pending', 'Pending (no access)'], ['counsellor', 'Student team (students and attendance)'], ['staff', 'Team member (attendance only)'], ['viewer', 'Viewer (sees the books)'], ['accountant', 'Accountant (adds and edits, cannot delete)'], ['admin', 'Admin (everything)'], ['disabled', 'Disabled']]
 
 export default function Users() {
   const { data, profile, reload } = useStore()
@@ -32,12 +32,13 @@ export default function Users() {
 }
 
 function TeamForm({ p, onClose, onDone }) {
-  const [name, setName] = useState(p.full_name || ''); const [password, setPassword] = useState('')
+  const [name, setName] = useState(p.full_name || ''); const [password, setPassword] = useState(''); const [role, setRole] = useState('counsellor')
   const [err, setErr] = useState(''); const [busy, setBusy] = useState(false)
   async function save(e) {
     e.preventDefault(); setErr(''); setBusy(true)
     try {
       await teamAccount(p.id ? { action: 'reset_password', id: p.id, password } : { action: 'create', name, password })
+      if (!p.id && role !== 'staff') await setRoleByEmail(toEmail(name), role) // new logins start as attendance only
       await onDone(p.id ? `New password saved for ${p.full_name}.` : `${name.trim()} can now sign in with the name “${name.trim()}” and the password you chose.`)
     } catch (x) { setErr(x.message); setBusy(false) }
   }
@@ -46,7 +47,7 @@ function TeamForm({ p, onClose, onDone }) {
       <form className="form" onSubmit={save} autoComplete="off">
         {!p.id && <Field label="Name" hint="This is their username. It appears in the attendance log."><input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ali Khan" required autoFocus /></Field>}
         <Field label="Password" hint="At least 8 characters. They can change it after signing in."><input type="text" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} required autoComplete="off" /></Field>
-        {!p.id && <p className="muted small">They get attendance only and cannot see the books. You can change their role afterwards.</p>}
+        {!p.id && <Field label="Access" hint="They never see payments, deals, commission or the accounts."><select value={role} onChange={(e) => setRole(e.target.value)}><option value="counsellor">Students and attendance</option><option value="staff">Attendance only</option></select></Field>}
         {err && <p className="error">{err}</p>}
         <div className="modal-foot"><span style={{ flex: 1 }} /><button type="button" className="btn" onClick={onClose}>Cancel</button><button className="btn primary" disabled={busy}>{busy ? 'Saving…' : p.id ? 'Save password' : 'Create login'}</button></div>
       </form>

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { DEMO, supabase, loadAll } from './db.js'
+import { loadTeam } from './team.js'
 import { setCurrency } from './format.js'
 
 const Ctx = createContext(null)
@@ -21,16 +22,16 @@ export function StoreProvider({ children }) {
   const reload = useCallback(async () => {
     try {
       setError('')
-      let staffOnly = false
+      let role = sessionStorage.getItem('demo-in')
       if (!DEMO) {
         const { data: p, error } = await supabase.from('profiles').select('*').eq('id', session.user.id).maybeSingle()
         if (error) throw error
-        setProfile(p); staffOnly = p?.role === 'staff'
+        setProfile(p); role = p?.role
         if (!p || p.role === 'pending' || p.role === 'disabled') { setData(null); return }
-      } else setProfile({ id: 'demo', full_name: 'Demo Admin', email: 'demo@inroute', role: sessionStorage.getItem('demo-in') === 'staff' ? 'staff' : 'admin' })
+      } else setProfile({ id: 'demo', full_name: role === 'counsellor' ? 'Sana (demo)' : 'Demo Admin', email: 'demo@inroute', role })
       // team members only get attendance; the database would not give them the books anyway
-      if (DEMO ? sessionStorage.getItem('demo-in') === 'staff' : staffOnly) { setData({ staff: true }); return }
-      const d = await loadAll()
+      if (role === 'staff') { setData({ staff: true }); return }
+      const d = role === 'counsellor' ? await loadTeam() : await loadAll()
       setCurrency(d.settings?.currency)
       setData(d)
     } catch (e) { setError(e.message) }
@@ -46,6 +47,7 @@ export function StoreProvider({ children }) {
   const role = profile?.role
   const canEdit = role === 'admin' || role === 'accountant'
   const isAdmin = role === 'admin'
+  const desk = role === 'counsellor' // the student team: students and attendance, no money
 
-  return <Ctx.Provider value={{ session, profile, data, reload, error, signOut, enterDemo, canEdit, isAdmin }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ session, profile, data, reload, error, signOut, enterDemo, canEdit, isAdmin, desk }}>{children}</Ctx.Provider>
 }

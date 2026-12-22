@@ -30,7 +30,7 @@ const NAV = [
 ]
 
 function Shell() {
-  const { session, profile, data, error, signOut, isAdmin } = useStore()
+  const { session, profile, data, error, signOut, isAdmin, desk } = useStore()
   const [open, setOpen] = useState(false)
   const [pw, setPw] = useState(RECOVERY)
   if (session === undefined) return <div className="center-screen">Loading…</div>
@@ -41,15 +41,15 @@ function Shell() {
   if (!data || !profile) return <div className="center-screen">Loading…</div>
 
   const staff = !!data.staff
-  const nav = staff ? NAV.filter((n) => n[0] === '/attendance') : [...NAV, ...(isAdmin ? [['/users', 'Users', '☺'], ['/settings', 'Settings', '⚙']] : [])]
+  const nav = desk ? [['/clients', 'Students', '◉'], ['/attendance', 'Attendance', '◷']] : staff ? NAV.filter((n) => n[0] === '/attendance') : [...NAV, ...(isAdmin ? [['/users', 'Users', '☺'], ['/settings', 'Settings', '⚙']] : [])]
   return (
     <div className="app">
       <aside className={'sidebar' + (open ? ' open' : '')}>
-        <div className="brand"><Logo /><div><strong>{BRAND.short}</strong><span>{BRAND.tagline}</span></div></div>
+        <div className="brand"><Logo /><div><strong>{BRAND.short}</strong><span>{desk ? 'Students & Attendance' : staff ? 'Attendance' : BRAND.tagline}</span></div></div>
         <nav>{nav.map(([to, label, ic]) => <NavLink key={to} to={to} end={to === '/'} onClick={() => setOpen(false)}><i>{ic}</i>{label}</NavLink>)}</nav>
         <div className="me">
           <div className="avatar">{(profile?.full_name || profile?.email || '?')[0].toUpperCase()}</div>
-          <div className="me-info"><strong>{profile?.full_name || profile?.email}</strong><span>{staff ? 'Team member' : profile?.role}</span></div>
+          <div className="me-info"><strong>{profile?.full_name || profile?.email}</strong><span>{desk ? 'Student team' : staff ? 'Team member' : profile?.role}</span></div>
           <div className="me-links"><button className="link" onClick={signOut}>Sign out</button><button className="link" onClick={() => setPw(true)}>Password</button></div>
         </div>
       </aside>
@@ -57,7 +57,13 @@ function Shell() {
         <div className="topbar"><button className="icon-btn menu" onClick={() => setOpen(!open)} aria-label="Menu">☰</button><span className="company">{data.settings?.company_name || BRAND.name}</span>{DEMO && <span className="pill warn">Demo mode · data stays in this browser</span>}</div>
         <CheckInReminder />
         <div className="content">
-          {staff ? <Routes><Route path="/attendance" element={<Attendance />} /><Route path="*" element={<Navigate to="/attendance" replace />} /></Routes> : <Routes>
+          {desk ? <Routes>
+            <Route path="/clients" element={<Clients />} />
+            <Route path="/clients/:id" element={<Clients />} />
+            <Route path="/print/student/:id" element={<StudentSheet />} />
+            <Route path="/attendance" element={<Attendance />} />
+            <Route path="*" element={<Navigate to="/clients" replace />} />
+          </Routes> : staff ? <Routes><Route path="/attendance" element={<Attendance />} /><Route path="*" element={<Navigate to="/attendance" replace />} /></Routes> : <Routes>
             <Route path="/attendance" element={<Attendance />} />
             <Route path="/" element={<Dashboard />} />
             <Route path="/transactions" element={<Transactions />} />

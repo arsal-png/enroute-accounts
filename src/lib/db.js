@@ -85,3 +85,7 @@ export async function setProfile(id, patch) {
   if (DEMO) return
   const { error } = await supabase.from('profiles').update(patch).eq('id', id); check(error)
 }
+export async function setRoleByEmail(email, role) {
+  const { data, error } = await supabase.from('profiles').update({ role }).eq('email', email).select('id'); check(error)
+  if (!data.length) throw new Error('The login was created with attendance only. Choose the role in the Users list.')
+}
