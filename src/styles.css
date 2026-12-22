@@ -114,3 +114,14 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
   .grid2,.grid3{grid-template-columns:1fr}
 }
 @media print{.sidebar,.topbar,.no-print,.page-head .actions{display:none!important}.content{padding:0}.card{border:0}body{background:#fff}}
+
+/* attendance */
+.checkin{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-left:4px solid var(--orange)}.checkin p{margin:2px 0}.checkin h2{font-size:22px;color:var(--navy)}
+.btn.big{font-size:18px;padding:16px 34px;border-radius:12px;justify-content:center}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}.badge.ok{background:var(--green-soft);color:#0b6e50}.badge.late{background:var(--red-soft);color:#b02f2f}.badge.plain{background:var(--bg);color:var(--muted)}
+.reminder{display:flex;align-items:center;justify-content:center;gap:14px;padding:8px 14px;background:var(--orange-soft);color:#7a4a0c;font-weight:600}
+.row-card{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.error.mb-err{margin-bottom:14px}
+.days{border:1px solid var(--line);border-radius:9px;display:flex;flex-wrap:wrap;gap:6px 16px;padding:8px 12px;margin:0}.days legend{font-size:12px;font-weight:700;color:var(--navy2)}
+.me-links{display:grid;gap:4px;justify-items:end}
+@media (max-width:900px){.checkin .btn.big{width:100%}}
+@media print{.reminder{display:none}}

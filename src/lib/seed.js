@@ -18,6 +18,7 @@ export const DEFAULT_ACCOUNTS = [
   A('4100', 'Visit Visa Services', 'income'),
   A('4200', 'Consultation & Other Services', 'income'),
   A('4900', 'Other Income', 'income'),
+  A('4950', 'Late Fines Collected', 'income'),
   A('5000', 'Staff Salaries', 'expense'),
   A('5010', 'Partner Salaries', 'expense'),
   A('5100', 'Office Rent', 'expense'),

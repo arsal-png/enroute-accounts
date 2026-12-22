@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { DEMO, supabase } from '../lib/db.js'
+import { toEmail } from '../lib/username.js'
 import { useStore } from '../lib/store.jsx'
 import { BRAND } from '../brand.js'
 import Logo from '../components/Logo.jsx'
@@ -15,7 +16,7 @@ export default function Login() {
     e.preventDefault(); setMsg(''); setBusy(true)
     try {
       if (mode === 'in') {
-        const { error } = await supabase.auth.signInWithPassword({ email: f.email, password: f.password }); if (error) throw error
+        const { error } = await supabase.auth.signInWithPassword({ email: toEmail(f.email), password: f.password }); if (error) throw error
       } else if (mode === 'up') {
         const { data, error } = await supabase.auth.signUp({ email: f.email, password: f.password, options: { data: { full_name: f.name } } }); if (error) throw error
         if (!data.session) setMsg('Account created. Check your email to confirm it, then sign in.')
@@ -40,12 +41,13 @@ export default function Login() {
           {DEMO ? (
             <>
               <p className="muted">The online database isn't connected yet, so this is a demo with sample data that lives only in this browser.</p>
-              <button type="button" className="btn primary full" onClick={enterDemo}>Enter demo</button>
+              <button type="button" className="btn primary full" onClick={() => enterDemo('admin')}>Enter demo</button>
+              <button type="button" className="btn full" onClick={() => enterDemo('staff')}>Enter as a team member</button>
             </>
           ) : (
             <>
               {mode === 'up' && <label className="field"><span>Full name</span><input value={f.name} onChange={set('name')} required /></label>}
-              <label className="field"><span>Email</span><input type="email" value={f.email} onChange={set('email')} required autoComplete="email" /></label>
+              <label className="field"><span>{mode === 'in' ? 'Name or email' : 'Email'}</span><input type={mode === 'in' ? 'text' : 'email'} value={f.email} onChange={set('email')} required autoComplete={mode === 'in' ? 'username' : 'email'} autoCapitalize={mode === 'in' ? 'words' : 'none'} /></label>
               {mode !== 'reset' && <label className="field"><span>Password</span><input type="password" value={f.password} onChange={set('password')} required minLength={6} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} /></label>}
               {msg && <p className="note">{msg}</p>}
               <button className="btn primary full" disabled={busy}>{busy ? 'Please wait…' : mode === 'in' ? 'Sign in' : mode === 'up' ? 'Create account' : 'Send reset link'}</button>

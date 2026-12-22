@@ -33,3 +33,13 @@ npm install
 npm run dev
 ```
 With `src/config.js` empty the app runs in demo mode (data stays in that browser only).
+
+## Attendance
+- Everyone checks in and out on the **Attendance** page. Times come from the server, not the phone or computer.
+- Arriving after the start time (default 10:00, Pakistan time) marks the person late and records the fine automatically. Admins set the start time, grace, fine and days off under **Attendance → Rules & fine**.
+- Everyone sees everyone's times. Fine amounts are visible to the person fined, admins and accountants.
+- Admins create logins under **Users → Add team member**. Team members sign in with their name and cannot see the books.
+
+Setup, in this order: run `supabase/attendance.sql` in the SQL editor, deploy `supabase/functions/team-accounts` as an Edge Function, then publish the site.
+
+Checks: `npm run test:db` tests the database rules in a throwaway database. `npm run demo` opens the app without the live database.

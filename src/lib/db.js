@@ -2,7 +2,10 @@ import { createClient } from '@supabase/supabase-js'
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config.js'
 import { seedData } from './seed.js'
 
-export const DEMO = !SUPABASE_URL || !SUPABASE_ANON_KEY
+// VITE_DEMO=1 (npm run demo) tries the app without touching the live database
+export const DEMO = import.meta.env.VITE_DEMO === '1' || !SUPABASE_URL || !SUPABASE_ANON_KEY
+// Read before Supabase clears it from the address: did we arrive from a "reset password" email?
+export const RECOVERY = /type=recovery/.test(location.hash)
 export const supabase = DEMO ? null : createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
 
 export const TABLES = ['accounts', 'contacts', 'transactions', 'journals']
@@ -16,6 +19,7 @@ function loadDemo() {
   return d
 }
 const saveDemo = (d) => localStorage.setItem(KEY, JSON.stringify(d))
+export const demoStore = { load: loadDemo, save: saveDemo }
 export function resetDemo() { localStorage.removeItem(KEY) }
 
 function check(error) { if (error) throw new Error(error.message) }
@@ -23,12 +27,16 @@ function check(error) { if (error) throw new Error(error.message) }
 export async function loadAll() {
   if (DEMO) {
     const d = loadDemo()
-    return { ...d, profiles: [{ id: 'demo', email: 'demo@inroute', full_name: 'Demo Admin', role: 'admin' }] }
+    return { ...d, profiles: [{ id: 'demo', email: 'demo@inroute', full_name: 'Demo Admin', role: 'admin' }, { id: 'd2', email: 'ali.khan@team.enrouteconsultants.com', full_name: 'Ali Khan', role: 'staff' }] }
   }
   const out = {}
   await Promise.all(TABLES.map(async (t) => {
-    const { data, error } = await supabase.from(t).select('*').limit(50000)
-    check(error); out[t] = data
+    out[t] = []
+    for (;;) { // Supabase returns at most 1,000 rows at a time
+      const { data, error } = await supabase.from(t).select('*').order('id').range(out[t].length, out[t].length + 999)
+      check(error); out[t].push(...data)
+      if (data.length < 1000) break
+    }
   }))
   const s = await supabase.from('settings').select('*').eq('id', 1).maybeSingle()
   check(s.error); out.settings = s.data || {}
