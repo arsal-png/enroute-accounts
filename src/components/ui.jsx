@@ -22,12 +22,12 @@ export const Empty = ({ children }) => <div className="empty">{children}</div>
 export function PageHead({ title, sub, children }) {
   return <div className="page-head"><div><h1>{title}</h1>{sub && <p>{sub}</p>}</div><div className="actions">{children}</div></div>
 }
-export function AccountSelect({ accounts, value, onChange, filter, placeholder = 'Select…', required }) {
+export function AccountSelect({ accounts, value, onChange, filter, placeholder = 'Select…', required, extra, first }) {
   const list = accounts.filter((a) => !a.archived && (!filter || filter(a)))
-  const groups = ['asset', 'liability', 'equity', 'income', 'expense']
+  const groups = ['asset', 'liability', 'equity', 'income', 'expense'].sort((a, b) => (b === first) - (a === first))
   return (
     <select value={value || ''} onChange={(e) => onChange(e.target.value)} required={required}>
-      <option value="">{placeholder}</option>
+      <option value="">{placeholder}</option>{extra}
       {groups.map((g) => {
         const items = list.filter((a) => a.type === g)
         return items.length ? <optgroup key={g} label={g[0].toUpperCase() + g.slice(1)}>{items.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}</optgroup> : null

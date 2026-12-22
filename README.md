@@ -43,3 +43,11 @@ With `src/config.js` empty the app runs in demo mode (data stays in that browser
 Setup, in this order: run `supabase/attendance.sql` in the SQL editor, deploy `supabase/functions/team-accounts` as an Edge Function, then publish the site.
 
 Checks: `npm run test:db` tests the database rules in a throwaway database. `npm run demo` opens the app without the live database.
+
+## Students, slips and deleting
+- The category is suggested from the description (`src/lib/categorize.js`). Salary is only chosen when the description says so.
+- Every Money In has a printable receipt and every Money Out a payment slip, numbered automatically, two copies per A4 page.
+- **Students & Clients** holds each student's details, stage, documents, follow-up notes and payments, with a printable profile.
+- Accountants add and edit. Only admins delete, and the database enforces this. Deleted rows stay in `audit_log`.
+
+Setup: run `supabase/students.sql` after `attendance.sql`, before publishing the site. `npm test` checks the category and amount-in-words rules.

@@ -1,29 +1,35 @@
 import React, { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useStore } from '../lib/store.jsx'
 import { money, fmtDate, downloadCSV } from '../lib/format.js'
 import { PageHead, Empty } from '../components/ui.jsx'
+import { remove } from '../lib/db.js'
+import ConfirmButton from '../components/ConfirmButton.jsx'
 import TxForm from '../components/TxForm.jsx'
 
 export function TxTable({ rows, onOpen, showClient = true }) {
-  const { data } = useStore()
+  const { data, isAdmin, reload } = useStore()
+  const [err, setErr] = useState('')
+  const del = async (id) => { setErr(''); try { await remove('transactions', id); await reload() } catch (x) { setErr(x.message) } }
   const acc = Object.fromEntries(data.accounts.map((a) => [a.id, a]))
   const con = Object.fromEntries(data.contacts.map((c) => [c.id, c]))
   if (!rows.length) return <Empty>No entries yet.</Empty>
   return (
-    <div className="table-wrap"><table className="table">
-      <thead><tr><th>Date</th><th>Details</th><th>Category</th><th>Account</th>{showClient && <th>Client</th>}<th className="r">In</th><th className="r">Out</th></tr></thead>
+    <>{err && <p className="error">{err}</p>}<div className="table-wrap"><table className="table">
+      <thead><tr><th>Date</th><th>Details</th><th>Category</th><th>Account</th>{showClient && <th>Client</th>}<th className="r">In</th><th className="r">Out</th><th></th></tr></thead>
       <tbody>{rows.map((t) => (
         <tr key={t.id} onClick={() => onOpen(t)} className="click">
           <td className="nowrap">{fmtDate(t.date)}</td>
-          <td>{t.description || <span className="muted">—</span>}{t.reference && <small className="muted"> · {t.reference}</small>}</td>
+          <td>{t.description || <span className="muted">—</span>}{t.reference && <small className="muted"> · {t.reference}</small>}{t.party && <div className="muted small">{t.type === 'in' ? 'From' : 'To'} {t.party}</div>}</td>
           <td>{t.type === 'transfer' ? <span className="tag">Transfer → {acc[t.to_account_id]?.name}</span> : <span className="tag">{acc[t.category_id]?.name || '?'}</span>}</td>
           <td className="muted">{acc[t.account_id]?.name}</td>
           {showClient && <td>{con[t.contact_id]?.name || ''}</td>}
           <td className="r pos">{t.type === 'in' ? money(t.amount) : ''}</td>
           <td className="r neg">{t.type === 'out' ? money(t.amount) : t.type === 'transfer' ? <span className="muted">{money(t.amount)}</span> : ''}</td>
+          <td className="r nowrap row-acts" onClick={(e) => e.stopPropagation()}>{t.type !== 'transfer' && <Link className="btn sm" to={'/print/slip/' + t.id}>{t.type === 'in' ? 'Receipt' : 'Slip'}</Link>} {isAdmin && <ConfirmButton small onConfirm={() => del(t.id)} />}</td>
         </tr>))}
       </tbody>
-    </table></div>
+    </table></div></>
   )
 }
 
@@ -41,13 +47,13 @@ export default function Transactions() {
     (!q.category || t.category_id === q.category) &&
     (!q.client || t.contact_id === q.client) &&
     (!q.from || t.date >= q.from) && (!q.to || t.date <= q.to) &&
-    (!q.text || [t.description, t.reference, con[t.contact_id]?.name, acc[t.category_id]?.name].join(' ').toLowerCase().includes(q.text.toLowerCase()))
+    (!q.text || [t.description, t.reference, t.party, con[t.contact_id]?.name, acc[t.category_id]?.name].join(' ').toLowerCase().includes(q.text.toLowerCase()))
   ).sort((a, b) => b.date.localeCompare(a.date) || (b.created_at || '').localeCompare(a.created_at || '')), [data, q])
 
   const tin = rows.filter((t) => t.type === 'in').reduce((s, t) => s + +t.amount, 0)
   const tout = rows.filter((t) => t.type === 'out').reduce((s, t) => s + +t.amount, 0)
-  const exportCSV = () => downloadCSV('enroute-transactions.csv', [['Date', 'Type', 'Details', 'Category', 'Account', 'To account', 'Client', 'Amount', 'Reference'],
-    ...rows.map((t) => [t.date, t.type, t.description, acc[t.category_id]?.name, acc[t.account_id]?.name, acc[t.to_account_id]?.name, con[t.contact_id]?.name, t.amount, t.reference])])
+  const exportCSV = () => downloadCSV('enroute-transactions.csv', [['Date', 'Slip no.', 'Type', 'Paid to / from', 'Details', 'Category', 'Account', 'To account', 'Client', 'Amount', 'Reference'],
+    ...rows.map((t) => [t.date, t.slip_no, t.type, t.party, t.description, acc[t.category_id]?.name, acc[t.account_id]?.name, acc[t.to_account_id]?.name, con[t.contact_id]?.name, t.amount, t.reference])])
 
   return (
     <>

@@ -8,7 +8,7 @@ export const DEMO = import.meta.env.VITE_DEMO === '1' || !SUPABASE_URL || !SUPAB
 export const RECOVERY = /type=recovery/.test(location.hash)
 export const supabase = DEMO ? null : createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
 
-export const TABLES = ['accounts', 'contacts', 'transactions', 'journals']
+export const TABLES = ['accounts', 'contacts', 'transactions', 'journals', 'contact_notes']
 export const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random())
 
 // ---------- demo (localStorage) backend ----------
@@ -16,6 +16,7 @@ const KEY = 'inroute-demo-v1'
 function loadDemo() {
   let d = JSON.parse(localStorage.getItem(KEY) || 'null')
   if (!d) { d = seedData(); localStorage.setItem(KEY, JSON.stringify(d)) }
+  d.contact_notes ??= []
   return d
 }
 const saveDemo = (d) => localStorage.setItem(KEY, JSON.stringify(d))
@@ -47,7 +48,11 @@ export async function loadAll() {
 
 export async function insert(table, row) {
   const r = { id: uid(), created_at: new Date().toISOString(), ...row }
-  if (DEMO) { const d = loadDemo(); d[table].push(r); saveDemo(d); return r }
+  if (DEMO) {
+    const d = loadDemo()
+    if (table === 'transactions') r.slip_no = Math.max(0, ...d.transactions.map((t) => t.slip_no || 0)) + 1
+    if (table === 'contact_notes') r.author = 'Demo Admin'
+    d[table].push(r); saveDemo(d); return r }
   const { data, error } = await supabase.from(table).insert(r).select().single()
   check(error); return data
 }
@@ -65,7 +70,12 @@ export async function update(table, id, patch) {
 }
 export async function remove(table, id) {
   if (DEMO) { const d = loadDemo(); d[table] = d[table].filter((x) => x.id !== id); saveDemo(d); return }
-  const { error } = await supabase.from(table).delete().eq('id', id); check(error)
+  const { data, error } = await supabase.from(table).delete().eq('id', id).select('id'); check(error)
+  if (!data.length) throw new Error('Not deleted. Only an admin can delete.')
+}
+export async function removeWhere(table, column, value) {
+  if (DEMO) { const d = loadDemo(); d[table] = d[table].filter((x) => x[column] !== value); saveDemo(d); return }
+  const { error } = await supabase.from(table).delete().eq(column, value); check(error)
 }
 export async function saveSettings(patch) {
   if (DEMO) { const d = loadDemo(); d.settings = { ...d.settings, ...patch }; saveDemo(d); return }

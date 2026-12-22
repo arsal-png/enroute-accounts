@@ -2,10 +2,11 @@ import React, { useState } from 'react'
 import { useStore } from '../lib/store.jsx'
 import { insert, update, remove } from '../lib/db.js'
 import { money, today, fmtDate } from '../lib/format.js'
+import ConfirmButton from '../components/ConfirmButton.jsx'
 import { PageHead, Modal, Field, AccountSelect, Empty } from '../components/ui.jsx'
 
 function JournalForm({ j, onClose }) {
-  const { data, reload, canEdit } = useStore()
+  const { data, reload, canEdit, isAdmin } = useStore()
   const blank = { account_id: '', debit: '', credit: '', memo: '' }
   const [f, setF] = useState(j || { date: today(), description: '', reference: '', lines: [{ ...blank }, { ...blank }] })
   const [err, setErr] = useState('')
@@ -19,7 +20,7 @@ function JournalForm({ j, onClose }) {
     const row = { date: f.date, description: f.description, reference: f.reference, lines }
     try { j ? await update('journals', j.id, row) : await insert('journals', row); await reload(); onClose() } catch (x) { setErr(x.message) }
   }
-  async function del() { if (confirm('Delete this journal entry?')) { await remove('journals', j.id); await reload(); onClose() } }
+  async function del() { try { await remove('journals', j.id); await reload(); onClose() } catch (x) { setErr(x.message) } }
   return (
     <Modal title={j ? 'Edit journal entry' : 'New journal entry'} onClose={onClose} wide>
       <form className="form" onSubmit={save}>
@@ -38,7 +39,7 @@ function JournalForm({ j, onClose }) {
           <tfoot><tr><td><button type="button" className="btn sm" onClick={() => setF({ ...f, lines: [...f.lines, { ...blank }] })}>+ Line</button></td><td className="r">Totals</td><td className="r strong">{money(D)}</td><td className="r strong">{money(C)}</td><td></td></tr></tfoot></table>
         {Math.abs(D - C) > 0.005 && <p className="error">Difference: {money(D - C)}</p>}
         {err && <p className="error">{err}</p>}
-        <div className="modal-foot">{j && canEdit && <button type="button" className="btn danger ghost" onClick={del}>Delete</button>}<span style={{ flex: 1 }} /><button type="button" className="btn" onClick={onClose}>Cancel</button>{canEdit && <button className="btn primary">Save</button>}</div>
+        <div className="modal-foot">{j && isAdmin && <ConfirmButton onConfirm={del} />}<span style={{ flex: 1 }} /><button type="button" className="btn" onClick={onClose}>Cancel</button>{canEdit && <button className="btn primary">Save</button>}</div>
       </form>
     </Modal>
   )

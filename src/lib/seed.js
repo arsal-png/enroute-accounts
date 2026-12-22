@@ -41,5 +41,5 @@ export const DEFAULT_ACCOUNTS = [
 export const DEFAULT_SETTINGS = { id: 1, company_name: 'Enroute Consultants', currency: 'PKR', address: '1st Floor, Alif Tower, Bahadur Shah Zafar Road, Sargodha', phone: '+92 328 0200042', email: 'enrouteconsultantspvt@gmail.com' }
 
 export function seedData() {
-  return { accounts: DEFAULT_ACCOUNTS.map((a) => ({ ...a })), contacts: [], transactions: [], journals: [], settings: { ...DEFAULT_SETTINGS } }
+  return { accounts: DEFAULT_ACCOUNTS.map((a) => ({ ...a })), contacts: [], transactions: [], journals: [], contact_notes: [], settings: { ...DEFAULT_SETTINGS } }
 }

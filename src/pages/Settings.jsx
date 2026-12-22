@@ -40,12 +40,11 @@ export default function Settings() {
         {msg && <p className="note">{msg}</p>}
         <div><button className="btn primary">Save settings</button></div>
       </form>
-      <div className="card narrow-form">
+      {!data.transactions.some((t) => t.id.startsWith('h-')) && <div className="card narrow-form">
         <h3>Import old Google Sheets data</h3>
         <p className="muted">Upload the file <strong>enroute-old-sheets-import.json</strong> (May – Dec 2026, already sorted into bank / cash, partner accounts and categories). Importing twice is safe — entries already present are skipped.</p>
-        {data.transactions.some((t) => t.id.startsWith('h-')) && <p className="note">Old sheets data is already imported.</p>}
         <label className="btn primary" style={{ alignSelf: 'start' }}>{busy ? 'Importing…' : 'Choose import file'}<input type="file" accept=".json,application/json" onChange={importFile} hidden disabled={busy} /></label>
-      </div>
+      </div>}
       <div className="card narrow-form">
         <h3>Backup</h3>
         <p className="muted">Download a full copy of all your accounting data. Do this monthly and keep it safe.</p>

@@ -13,6 +13,7 @@ import Accounts from './pages/Accounts.jsx'
 import Journals from './pages/Journals.jsx'
 import Reports from './pages/Reports.jsx'
 import Users from './pages/Users.jsx'
+import { Slip, StudentSheet } from './pages/Print.jsx'
 import Settings from './pages/Settings.jsx'
 import Attendance, { CheckInReminder } from './pages/Attendance.jsx'
 import PasswordForm from './components/PasswordForm.jsx'
@@ -22,7 +23,7 @@ const NAV = [
   ['/attendance', 'Attendance', '◷'],
   ['/transactions', 'Transactions', '⇄'],
   ['/bank-cash', 'Bank & Cash', '▣'],
-  ['/clients', 'Clients & Deals', '◉'],
+  ['/clients', 'Students & Clients', '◉'],
   ['/reports', 'Reports', '▤'],
   ['/accounts', 'Chart of Accounts', '☰'],
   ['/journals', 'Journal Entries', '✎'],
@@ -63,6 +64,8 @@ function Shell() {
             <Route path="/bank-cash" element={<BankCash />} />
             <Route path="/clients" element={<Clients />} />
             <Route path="/clients/:id" element={<Clients />} />
+            <Route path="/print/slip/:id" element={<Slip />} />
+            <Route path="/print/student/:id" element={<StudentSheet />} />
             <Route path="/reports" element={<Reports />} />
             <Route path="/accounts" element={<Accounts />} />
             <Route path="/journals" element={<Journals />} />

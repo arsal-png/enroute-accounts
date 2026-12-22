@@ -5,7 +5,7 @@ import { teamAccount } from '../lib/attendance.js'
 import { isTeamLogin } from '../lib/username.js'
 import { PageHead, Modal, Field } from '../components/ui.jsx'
 
-const ROLES = [['pending', 'Pending (no access)'], ['staff', 'Team member (attendance only)'], ['viewer', 'Viewer (sees the books)'], ['accountant', 'Accountant (can enter data)'], ['admin', 'Admin (everything)'], ['disabled', 'Disabled']]
+const ROLES = [['pending', 'Pending (no access)'], ['staff', 'Team member (attendance only)'], ['viewer', 'Viewer (sees the books)'], ['accountant', 'Accountant (adds and edits, cannot delete)'], ['admin', 'Admin (everything)'], ['disabled', 'Disabled']]
 
 export default function Users() {
   const { data, profile, reload } = useStore()
