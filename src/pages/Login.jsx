@@ -48,7 +48,7 @@ export default function Login() {
           ) : (
             <>
               {mode === 'up' && <label className="field"><span>Full name</span><input value={f.name} onChange={set('name')} required /></label>}
-              <label className="field"><span>{mode === 'in' ? 'Name or email' : 'Email'}</span><input type={mode === 'in' ? 'text' : 'email'} value={f.email} onChange={set('email')} required autoComplete={mode === 'in' ? 'username' : 'email'} autoCapitalize={mode === 'in' ? 'words' : 'none'} /></label>
+              <label className="field"><span>{mode === 'in' ? 'Email or name' : 'Email'}</span><input type={mode === 'in' ? 'text' : 'email'} value={f.email} onChange={set('email')} required autoComplete={mode === 'in' ? 'username' : 'email'} autoCapitalize={mode === 'in' ? 'words' : 'none'} /></label>
               {mode !== 'reset' && <label className="field"><span>Password</span><input type="password" value={f.password} onChange={set('password')} required minLength={6} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} /></label>}
               {msg && <p className="note">{msg}</p>}
               <button className="btn primary full" disabled={busy}>{busy ? 'Please wait…' : mode === 'in' ? 'Sign in' : mode === 'up' ? 'Create account' : 'Send reset link'}</button>

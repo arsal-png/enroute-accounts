@@ -58,3 +58,5 @@ Setup: run `supabase/students.sql` after `attendance.sql`, before publishing the
 - **Student team** logins see students and attendance only. They have no access to any table; the functions in `supabase/team.sql` send and accept only the listed student fields, never deals, payments or commission.
 
 Setup: run `supabase/team.sql` after `students.sql`, before publishing the site.
+
+Team members sign in with their email (or their name when no email was given). Admins create logins, change the email and set new passwords on the Users page. After changing `supabase/functions/team-accounts`, deploy it again.
