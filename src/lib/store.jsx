@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { DEMO, supabase, loadAll } from './db.js'
 import { loadTeam } from './team.js'
+import { att } from './attendance.js'
 import { setCurrency } from './format.js'
 
 const Ctx = createContext(null)
@@ -31,9 +32,10 @@ export function StoreProvider({ children }) {
       } else setProfile({ id: 'demo', full_name: role === 'counsellor' ? 'Sana (demo)' : 'Demo Admin', email: 'demo@inroute', role })
       // team members only get attendance; the database would not give them the books anyway
       if (role === 'staff') { setData({ staff: true }); return }
-      const d = role === 'counsellor' ? await loadTeam() : await loadAll()
+      // names for the counsellor list; the app still opens if this one request fails
+      const [d, members] = await Promise.all([role === 'counsellor' ? loadTeam() : loadAll(), att.members().catch(() => [])])
       setCurrency(d.settings?.currency)
-      setData(d)
+      setData({ ...d, team: members.map((m) => m.name) })
     } catch (e) { setError(e.message) }
   }, [session])
 

@@ -13,6 +13,12 @@ import { TxTable } from './Transactions.jsx'
 import TxForm from '../components/TxForm.jsx'
 
 const Stage = ({ c }) => (c.kind === 'vendor' ? <span className="badge plain">Vendor</span> : <span className={'badge ' + (c.stage === 'approved' ? 'ok' : c.stage === 'rejected' ? 'late' : 'plain')}>{stageLabel(c.stage)}</span>)
+// Everyone on the team, plus the name already saved if that person has since left
+function CounsellorSelect({ value, onChange, disabled }) {
+  const { data } = useStore()
+  const names = value && !data.team.includes(value) ? [...data.team, value] : data.team
+  return <select value={value || ''} onChange={(e) => onChange(e.target.value)} disabled={disabled}><option value="">Not assigned</option>{names.map((n) => <option key={n} value={n}>{n}</option>)}</select>
+}
 const isOpen = (c) => !['approved', 'rejected', 'closed'].includes(c.stage)
 
 function ClientForm({ c, onClose }) {
@@ -73,7 +79,7 @@ function ClientForm({ c, onClose }) {
             <Field label="Date received"><input type="date" value={pay.date} onChange={setP('date')} required /></Field>
           </div><p className="muted small">This is saved as a payment, with its own receipt.</p></>}
         </div>}
-        {GROUPS.map(([title, fields]) => <React.Fragment key={title}><h4>{title}</h4><div className="gridfit">{fields.map(([k, label, type]) => <Field key={k} label={label}><input type={type || 'text'} value={f[k]} onChange={set(k)} /></Field>)}</div></React.Fragment>)}
+        {GROUPS.map(([title, fields]) => <React.Fragment key={title}><h4>{title}</h4><div className="gridfit">{fields.map(([k, label, type]) => <Field key={k} label={label}>{k === 'counsellor' ? <CounsellorSelect value={f[k]} onChange={(v) => setF({ ...f, [k]: v })} /> : <input type={type || 'text'} value={f[k]} onChange={set(k)} />}</Field>)}</div></React.Fragment>)}
         {!desk && <><Field label="Notes"><textarea rows="2" value={f.notes} onChange={set('notes')} /></Field>
         <Field label="Type"><select value={f.kind} onChange={set('kind')}><option value="client">Student / client</option><option value="vendor">Vendor / supplier</option><option value="other">Other</option></select></Field></>}
         {err && <p className="error">{err}</p>}
@@ -101,6 +107,13 @@ function DeleteForm({ c, count, onClose }) {
       </div>
     </Modal>
   )
+}
+
+function Assign({ c }) {
+  const { reload, canEdit, desk } = useStore()
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState('')
+  const save = async (counsellor) => { setBusy(true); setErr(''); try { await (desk ? saveStudent(c.id, { counsellor }) : update('contacts', c.id, { counsellor })); await reload() } catch (x) { setErr(x.message) } setBusy(false) }
+  return <div className="card assign"><Field label="Counsellor"><CounsellorSelect value={c.counsellor} onChange={save} disabled={!(canEdit || desk) || busy} /></Field>{err && <p className="error">{err}</p>}</div>
 }
 
 function Documents({ c }) {
@@ -140,6 +153,7 @@ function ClientDetail({ c }) {
         {canEdit && <><button className="btn in" onClick={() => setTx({ type: 'in', contact_id: c.id, party: c.name })}>+ Received</button><button className="btn out" onClick={() => setTx({ type: 'out', contact_id: c.id })}>− Spent</button>{s.commissionLeft > 0 && <button className="btn" onClick={() => setTx({ type: 'out', contact_id: c.id, category_id: 'acc-5820', party: c.commission_to, description: 'Commission for ' + c.name })}>Pay commission</button>}</>}
         {isAdmin && <button className="btn danger ghost" onClick={() => setDel(true)}>Delete</button>}
       </PageHead>
+      {c.kind !== 'vendor' && <Assign c={c} />}
       {!desk && <><div className="stats six">
         <Stat label="Total deal" value={money(s.deal)} tone="navy" sub={s.deal ? '' : 'Not entered yet'} />
         <Stat label="Received" value={money(s.received)} tone="green" sub={s.deal ? pct.toFixed(0) + '% of deal' : ''} />
@@ -167,14 +181,16 @@ function ClientDetail({ c }) {
 export default function Clients() {
   const { id } = useParams()
   const { data, canEdit, desk } = useStore()
-  const [add, setAdd] = useState(false); const [q, setQ] = useState(''); const [st, setSt] = useState('')
+  const [add, setAdd] = useState(false); const [q, setQ] = useState(''); const [st, setSt] = useState(''); const [who, setWho] = useState('')
   const nav = useNavigate()
   const c = id && data.contacts.find((x) => x.id === id)
   if (c) return <ClientDetail key={c.id} c={c} />
   const due = (x) => x.follow_up && x.follow_up <= today() && isOpen(x) && x.kind !== 'vendor'
   const match = (x) => (st === 'vendor' ? x.kind === 'vendor' : x.kind !== 'vendor' && (!st || (st === 'due' ? due(x) : st === 'none' ? !x.stage : x.stage === st)))
-  const text = (x) => [x.name, x.deal_title, x.phone, x.cnic, x.passport_no, x.country, x.university].join(' ').toLowerCase()
-  const rows = data.contacts.filter((x) => match(x) && text(x).includes(q.trim().toLowerCase()))
+  const forWho = (x) => !who || (who === '-' ? !x.counsellor : x.counsellor === who)
+  const counsellors = [...new Set([...data.team, ...data.contacts.map((x) => x.counsellor).filter(Boolean)])].sort((a, b) => a.localeCompare(b))
+  const text = (x) => [x.name, x.deal_title, x.phone, x.cnic, x.passport_no, x.country, x.university, x.counsellor].join(' ').toLowerCase()
+  const rows = data.contacts.filter((x) => match(x) && forWho(x) && text(x).includes(q.trim().toLowerCase()))
     .map((x) => ({ x, ...clientSummary(data, x) })).sort((a, b) => b.remaining - a.remaining || a.x.name.localeCompare(b.x.name))
   const T = rows.reduce((t, r) => ({ deal: t.deal + r.deal, received: t.received + r.received, remaining: t.remaining + r.remaining, spent: t.spent + r.spent }), { deal: 0, received: 0, remaining: 0, spent: 0 })
   const nDue = data.contacts.filter(due).length
@@ -192,14 +208,15 @@ export default function Clients() {
         <Stat label="Remaining" value={money(T.remaining)} tone="orange" /><Stat label="Spent on students" value={money(T.spent)} tone="red" />
       </div>}
       <div className="filters card"><input placeholder="Search name, phone, CNIC, passport, country…" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select aria-label="Stage" value={st} onChange={(e) => setSt(e.target.value)}><option value="">All stages</option><option value="due">Follow-up due</option>{STAGES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}<option value="none">Stage not set</option>{!desk && <option value="vendor">Vendors</option>}</select></div>
+        <select aria-label="Stage" value={st} onChange={(e) => setSt(e.target.value)}><option value="">All stages</option><option value="due">Follow-up due</option>{STAGES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}<option value="none">Stage not set</option>{!desk && <option value="vendor">Vendors</option>}</select>
+        <select aria-label="Counsellor" value={who} onChange={(e) => setWho(e.target.value)}><option value="">All counsellors</option>{counsellors.map((n) => <option key={n} value={n}>{n}</option>)}<option value="-">Not assigned</option></select></div>
       <div className="card flush">{rows.length ? <div className="table-wrap"><table className="table">
-        <thead><tr><th>Name</th><th>Stage</th><th>Case</th>{desk ? <><th>Country</th><th>Documents</th></> : <><th className="r">Deal</th><th className="r">Received</th><th className="r">Remaining</th><th className="r">Spent</th><th className="r">Balance</th></>}</tr></thead>
+        <thead><tr><th>Name</th><th>Stage</th><th>Counsellor</th><th>Case</th>{desk ? <><th>Country</th><th>Documents</th></> : <><th className="r">Deal</th><th className="r">Received</th><th className="r">Remaining</th><th className="r">Spent</th><th className="r">Balance</th></>}</tr></thead>
         <tbody>{rows.map((r) => <tr key={r.x.id} className="click" onClick={() => nav('/clients/' + r.x.id)}>
-          <td><strong>{r.x.name}</strong>{r.x.phone && <div className="muted small">{r.x.phone}</div>}</td><td><Stage c={r.x} />{due(r.x) && <div className="neg small">Follow up {fmtDate(r.x.follow_up)}</div>}</td><td className="muted">{r.x.deal_title}</td>
+          <td><strong>{r.x.name}</strong>{r.x.phone && <div className="muted small">{r.x.phone}</div>}</td><td><Stage c={r.x} />{due(r.x) && <div className="neg small">Follow up {fmtDate(r.x.follow_up)}</div>}</td><td>{r.x.counsellor || <span className="muted">—</span>}</td><td className="muted">{r.x.deal_title}</td>
           {desk ? <><td>{r.x.country}</td><td>{(r.x.documents || []).length} of {DOCS.length}</td></> : <><td className="r">{r.deal ? money(r.deal) : <span className="muted">—</span>}</td><td className="r pos">{money(r.received)}</td>
           <td className="r orange">{r.remaining ? money(r.remaining) : ''}</td><td className="r neg">{r.spent ? money(r.spent) : ''}</td><td className="r strong">{money(r.balance)}</td></>}</tr>)}</tbody>
-      </table></div> : <Empty>{q || st ? 'No students match.' : 'No students yet. Add the first one.'}</Empty>}</div>
+      </table></div> : <Empty>{q || st || who ? 'No students match.' : 'No students yet. Add the first one.'}</Empty>}</div>
       {add && <ClientForm onClose={() => setAdd(false)} />}
     </>
   )

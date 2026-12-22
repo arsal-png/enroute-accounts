@@ -154,3 +154,5 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .code{font-variant-numeric:tabular-nums;font-weight:600;color:var(--navy);font-size:13px}
 .sidebar nav{align-content:start;grid-auto-rows:max-content}
 @media (min-width:900px){.stats.six{grid-template-columns:repeat(3,1fr)}}
+.assign{max-width:360px}
+@media (max-width:700px){.filters input[placeholder]{flex-basis:100%}}

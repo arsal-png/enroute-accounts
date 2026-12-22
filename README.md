@@ -60,3 +60,9 @@ Setup: run `supabase/students.sql` after `attendance.sql`, before publishing the
 Setup: run `supabase/team.sql` after `students.sql`, before publishing the site.
 
 Team members sign in with their email (or their name when no email was given). Admins create logins, change the email and set new passwords on the Users page. After changing `supabase/functions/team-accounts`, deploy it again.
+
+## Android app
+`android/` is a small app that opens the live site full screen, so publishing the website also updates the app. The team installs it from `/app.html`.
+It only needs rebuilding to change its name, icon or address: raise `versionCode`, push a feature branch (GitHub builds it into the `android-build` branch), then
+`git fetch origin android-build && git show FETCH_HEAD:unsigned.apk > /tmp/unsigned.apk && node android/sign.mjs /tmp/unsigned.apk public/enroute.apk`.
+The signing key is in `private-data/android-signing`. It is not in this repository, so keep a backup: without it an updated app can't be installed over the old one.

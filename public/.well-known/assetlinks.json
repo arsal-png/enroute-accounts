@@ -1,0 +1,1 @@
+[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": { "namespace": "android_app", "package_name": "com.enrouteconsultants.app", "sha256_cert_fingerprints": ["AE:55:FE:47:B3:3F:F3:85:D1:95:92:9B:76:1F:D2:8B:1C:E2:4F:3A:1B:52:87:46:60:47:F7:14:4E:ED:42:BD"] } }]

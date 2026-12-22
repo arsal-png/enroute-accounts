@@ -1,0 +1,22 @@
+# Builds the unsigned Android app into the "android-build" branch. Sign it with android/sign.mjs.
+name: Android app
+on:
+  push:
+    paths: ['android/app/**', 'android/*.gradle', 'android/gradle.properties', '.github/workflows/android.yml']
+    branches-ignore: [main, android-build]
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - run: gradle --no-daemon -p android :app:assembleRelease
+      - run: |
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk /tmp/unsigned.apk
+          git checkout --orphan android-build && git rm -rfq . && cp /tmp/unsigned.apk unsigned.apk && git add unsigned.apk
+          git -c user.name='Enroute Consultants' -c user.email=enrouteconsultantspvt@gmail.com commit -qm "Unsigned Android build of $GITHUB_SHA"
+          git push -qf origin android-build

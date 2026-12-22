@@ -5,6 +5,9 @@ import { useStore } from '../lib/store.jsx'
 import { BRAND } from '../brand.js'
 import Logo from '../components/Logo.jsx'
 
+// only on Android phones, and not inside the app itself
+const offerApp = /Android/.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches
+
 export default function Login() {
   const { enterDemo } = useStore()
   const [mode, setMode] = useState('in')
@@ -60,6 +63,7 @@ export default function Login() {
             </>
           )}
         </form>
+        {offerApp && <p><a href="./app.html">Get the Android app</a></p>}
         <p className="muted small">© {new Date().getFullYear()} {BRAND.name}</p>
       </div>
     </div>
