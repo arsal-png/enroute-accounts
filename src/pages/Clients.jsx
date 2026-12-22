@@ -1,11 +1,12 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useStore } from '../lib/store.jsx'
 import { insert, update, remove, removeWhere } from '../lib/db.js'
-import { clientSummary } from '../lib/ledger.js'
+import { clientSummary, isMoney } from '../lib/ledger.js'
+import { suggestCategory } from '../lib/categorize.js'
 import { money, fmtDate, today, downloadCSV } from '../lib/format.js'
 import { STAGES, stageLabel, statusFor, GROUPS, FIELDS, DOCS } from '../lib/student.js'
-import { PageHead, Modal, Field, Stat, Empty } from '../components/ui.jsx'
+import { PageHead, Modal, Field, Stat, Empty, AccountSelect } from '../components/ui.jsx'
 import ConfirmButton from '../components/ConfirmButton.jsx'
 import { TxTable } from './Transactions.jsx'
 import TxForm from '../components/TxForm.jsx'
@@ -14,17 +15,35 @@ const Stage = ({ c }) => (c.kind === 'vendor' ? <span className="badge plain">Ve
 const isOpen = (c) => !['approved', 'rejected', 'closed'].includes(c.stage)
 
 function ClientForm({ c, onClose }) {
-  const { reload, canEdit } = useStore()
+  const { data, reload, canEdit } = useStore()
   const nav = useNavigate()
   const [f, setF] = useState({ kind: 'client', stage: c ? '' : 'inquiry', ...Object.fromEntries(['name', 'deal_title', 'deal_value', 'notes', ...FIELDS.map((x) => x[0])].map((k) => [k, c?.[k] ?? ''])), ...(c && { kind: c.kind || 'client', stage: c.stage || '' }) })
   const [err, setErr] = useState(''); const [busy, setBusy] = useState(false)
+  const [pay, setPay] = useState({ amount: '', date: today(), account_id: data.accounts.find((a) => a.subtype === 'cash')?.id || '', description: '' })
+  const savedId = useRef(c?.id) // a retry after a failed payment must not add the student twice
+  const already = c ? clientSummary(data, c).received : 0
+  const now = Number(pay.amount) || 0
+  const pending = Math.max((Number(f.deal_value) || 0) - already - now, 0)
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  const setP = (k) => (e) => setPay({ ...pay, [k]: e.target.value })
   async function save(e) {
-    e.preventDefault(); setErr(''); setBusy(true)
+    e.preventDefault(); setErr('')
+    const paying = f.kind === 'client' && now > 0
+    if (paying && !pay.account_id) return setErr('Choose where the payment was received.')
+    if (paying && !pay.description.trim()) return setErr('Write what the payment is for.')
+    setBusy(true)
     const row = { name: f.name.trim(), kind: f.kind, stage: f.stage || null, deal_title: f.deal_title, deal_value: Number(f.deal_value) || 0, notes: f.notes }
     if (f.stage) row.status = statusFor(f.stage)
     for (const [k, , type] of FIELDS) row[k] = type === 'date' ? f[k] || null : String(f[k]).trim()
-    try { const r = c ? await update('contacts', c.id, row) : await insert('contacts', { documents: [], ...row }); await reload(); onClose(); if (!c && r) nav('/clients/' + r.id) } catch (x) { setErr(x.message); setBusy(false) }
+    try {
+      if (savedId.current) await update('contacts', savedId.current, row)
+      else savedId.current = (await insert('contacts', { documents: [], ...row })).id
+      if (paying) {
+        const tx = { type: 'in', date: pay.date, amount: now, account_id: pay.account_id, to_account_id: null, contact_id: savedId.current, party: row.name, description: pay.description.trim(), reference: '' }
+        await insert('transactions', { ...tx, category_id: suggestCategory(tx, data.accounts) || 'acc-4000' })
+      }
+      await reload(); onClose(); if (!c) nav('/clients/' + savedId.current)
+    } catch (x) { setErr(x.message); setBusy(false) }
   }
   return (
     <Modal title={c ? 'Edit ' + c.name : 'New student'} onClose={onClose} wide>
@@ -33,10 +52,21 @@ function ClientForm({ c, onClose }) {
           <Field label="Full name"><input value={f.name} onChange={set('name')} required autoFocus /></Field>
           <Field label="Stage"><select value={f.stage} onChange={set('stage')}>{!c?.stage && c && <option value="">Not set</option>}{STAGES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
         </div>
-        <div className="grid2">
-          <Field label="Case / service"><input value={f.deal_title} onChange={set('deal_title')} placeholder="e.g. USA student visa" /></Field>
-          <Field label="Total deal amount (PKR)"><input type="number" min="0" step="any" value={f.deal_value} onChange={set('deal_value')} /></Field>
-        </div>
+        <Field label="Case / service"><input value={f.deal_title} onChange={set('deal_title')} placeholder="e.g. USA student visa" /></Field>
+        {f.kind === 'client' && <div className="paybox">
+          <h4>Payment</h4>
+          <div className="gridfit">
+            <Field label="Total deal (PKR)"><input type="number" min="0" step="any" inputMode="decimal" value={f.deal_value} onChange={set('deal_value')} /></Field>
+            {c && <Field label="Received so far"><output>{money(already)}</output></Field>}
+            <Field label={c ? 'Received now (PKR)' : 'Received (PKR)'}><input type="number" min="0" step="any" inputMode="decimal" value={pay.amount} onChange={setP('amount')} placeholder="0" /></Field>
+            <Field label="Pending"><output className="orange">{money(pending)}</output></Field>
+          </div>
+          {now > 0 && <><div className="gridfit">
+            <Field label="What is it for?"><input value={pay.description} onChange={setP('description')} placeholder="e.g. First installment" required /></Field>
+            <Field label="Received into"><AccountSelect accounts={data.accounts} value={pay.account_id} onChange={(v) => setPay({ ...pay, account_id: v })} filter={isMoney} /></Field>
+            <Field label="Date received"><input type="date" value={pay.date} onChange={setP('date')} required /></Field>
+          </div><p className="muted small">This is saved as a payment, with its own receipt.</p></>}
+        </div>}
         {GROUPS.map(([title, fields]) => <React.Fragment key={title}><h4>{title}</h4><div className="gridfit">{fields.map(([k, label, type]) => <Field key={k} label={label}><input type={type || 'text'} value={f[k]} onChange={set(k)} /></Field>)}</div></React.Fragment>)}
         <Field label="Notes"><textarea rows="2" value={f.notes} onChange={set('notes')} /></Field>
         <Field label="Type"><select value={f.kind} onChange={set('kind')}><option value="client">Student / client</option><option value="vendor">Vendor / supplier</option><option value="other">Other</option></select></Field>

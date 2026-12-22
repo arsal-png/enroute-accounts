@@ -146,3 +146,5 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 @page{size:A4;margin:10mm}
 @media print{.app{display:block}.content{max-width:none}.sheet{border:0;width:auto;padding:0}.sheet.two .slip{height:129mm}.slip,.signs,.table tr{break-inside:avoid}.cut{margin:5mm 0}.modal-bg{display:none}
 .lh{grid-template-columns:auto 1fr auto}.lh-co{grid-column:auto;grid-row:auto}.sl-body{grid-template-columns:1fr 58mm}.profile .facts{grid-template-columns:repeat(3,1fr)}}
+.paybox{background:var(--orange-soft);border-radius:10px;padding:14px;display:grid;gap:12px}.paybox h4{margin:0}.paybox output{display:block;padding:10px 0;font-size:17px;font-weight:700}
+.paybox .gridfit{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
