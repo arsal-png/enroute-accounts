@@ -1,0 +1,32 @@
+# Checks the signed app: signature, alignment, then installs and opens it on a simulated phone.
+name: Android check
+on:
+  push:
+    paths: ['public/enroute.apk', '.github/workflows/android-check.yml']
+    branches-ignore: [main, android-build, android-check]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          T=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1); mkdir -p /tmp/out
+          { "$T/apksigner" verify --verbose --print-certs public/enroute.apk; "$T/zipalign" -c -P 16 4 public/enroute.apk && echo aligned; "$T/aapt2" dump badging public/enroute.apk; } 2>&1 | tee /tmp/out/verify.txt
+          grep -q '^Verifies' /tmp/out/verify.txt
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash android/check.sh
+      - if: always()
+        run: |
+          git checkout --orphan android-check && git rm -rfq . && cp -r /tmp/out/* . && git add -A .
+          git -c user.name='Enroute Consultants' -c user.email=enrouteconsultantspvt@gmail.com commit -qm "Android check of $GITHUB_SHA"
+          git push -qf origin android-check
