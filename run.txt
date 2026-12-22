@@ -1,0 +1,42 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.enrouteconsultants.app/com.google.androidbrowserhelper.trusted.LauncherActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.enrouteconsultants.app/com.google.androidbrowserhelper.trusted.LauncherActivity
+TotalTime: 1216
+WaitTime: 1326
+Complete
+    topResumedActivity=ActivityRecord{adca8fa u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t8}
+  ResumedActivity: ActivityRecord{adca8fa u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t8}
+    versionName=113.0.5672.136
+12-22 13:05:35.230   523   639 I ArtService: Dexopt result: [packageName = com.google.android.cellbroadcastreceiver] DexContainerFileDexoptResult{dexContainerFile=/apex/com.android.cellbroadcast/priv-app/GoogleCellBroadcastApp@340818080/GoogleCellBroadcastApp.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=PERFORMED, dex2oatWallTimeMillis=296, dex2oatCpuTimeMillis=290, sizeBytes=104816, sizeBeforeBytes=0}
+12-22 13:05:35.551   523   523 D SystemServerTiming: StartWallpaperManagerService
+12-22 13:05:35.552   523   523 V SystemServerTiming: StartWallpaperManagerService took to complete: 1ms
+12-22 13:05:35.552   523   523 D SystemServerTiming: StartWallpaperEffectsGenerationService
+12-22 13:05:35.553   523   523 V SystemServerTiming: StartWallpaperEffectsGenerationService took to complete: 0ms
+12-22 13:05:36.275   471   517 I Codec2Client: Available Codec2 services: "default" "software"
+12-22 13:05:36.469   523   866 I Codec2Client: Available Codec2 services: "default" "software"
+12-22 13:05:37.075   968   968 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-22 13:05:38.547   840  1243 I Codec2Client: Available Codec2 services: "default" "software"
+12-22 13:05:38.824  1032  1180 I bt_stack: [INFO:hearing_aid_software_encoding_aidl.cc(182)] init
+12-22 13:05:38.828   344   356 I BTAudioProviderFactoryAIDL: getProviderCapabilities - SessionType=HEARING_AID_SOFTWARE_ENCODING_DATAPATH supports 1 codecs
+12-22 13:05:38.828  1032  1180 I bt_stack: [INFO:client_interface_aidl.cc(124)] FetchAudioProvider: BluetoothAudioHal SessionType=HEARING_AID_SOFTWARE_ENCODING_DATAPATH has 1 AudioCapabilities
+12-22 13:05:38.829   344   355 I BTAudioProviderFactoryAIDL: openProvider - SessionType=HEARING_AID_SOFTWARE_ENCODING_DATAPATH
+12-22 13:05:43.650  1623  1889 I Codec2Client: Available Codec2 services: "default" "software"
+12-22 13:05:50.015   523   553 I ActivityManager: Start proc 2714:com.google.android.apps.wallpaper/u0a160 for content provider {com.google.android.apps.wallpaper/com.google.android.apps.wallpaper.provider.RecentWallpapersProvider}
+12-22 13:06:14.720   523   576 I ArtService: Dexopt result: [packageName = com.enrouteconsultants.app] DexContainerFileDexoptResult{dexContainerFile=/data/app/~~FXRRe5dEJJU_cyphKqgNIw==/com.enrouteconsultants.app-HPQwPvjgIx3K0TX8K4zlEg==/base.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=PERFORMED, dex2oatWallTimeMillis=405, dex2oatCpuTimeMillis=140, sizeBytes=505004, sizeBeforeBytes=0}
+12-22 13:06:15.612  4525  4525 D TWALauncherActivity: Using url from Manifest: https://admin.enrouteconsultants.com/
+12-22 13:06:15.613  4525  4525 D TWAProviderPicker: Found TWA provider, finishing search: com.android.chrome
+12-22 13:06:16.165  4525  4525 D TwaLauncher: Storing delegation token for established TWA session (provider=com.android.chrome).
+12-22 13:06:16.168  4525  4525 D TwaLauncher: Launching Trusted Web Activity.
+12-22 13:06:17.585  4027  4103 W IndexDataConverter: Cannot build sitemap pair for incomplete names dxw@2575f428  Digital Wellbeing & parental controls
+12-22 13:06:44.723  5359  5359 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 13:06:44.766  5359  5359 I AndroidRuntime: Using default boot image
+12-22 13:06:44.766  5359  5359 I AndroidRuntime: Leaving lock profiling enabled
+12-22 13:06:45.269  5359  5359 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-22 13:06:45.449  5359  5359 I AndroidRuntime: VM exiting with result code 0.
+12-22 13:06:46.052  4525  4525 D TWALauncherActivity: Using url from Manifest: https://admin.enrouteconsultants.com/
+12-22 13:06:46.053  4525  4525 D TWAProviderPicker: Found TWA provider, finishing search: com.android.chrome
+12-22 13:06:46.575  4525  4525 D TwaLauncher: Storing delegation token for established TWA session (provider=com.android.chrome).
+12-22 13:06:46.577  4525  4525 D TwaLauncher: Launching Trusted Web Activity.

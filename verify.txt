@@ -1,0 +1,139 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/usr/local/lib/android/sdk/build-tools/37.0.0/lib/apksigner.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V2 Signer: certificate DN: CN=Enroute Android app, O=Enroute Consultants
+V2 Signer: certificate SHA-256 digest: ae55fe47b33ff385d195929b761fd28b1ce24f3a1b5287466047f7144eed42bd
+V2 Signer: certificate SHA-1 digest: 8a600288919ca4af6e5899cca15c150f1de6bc81
+V2 Signer: certificate MD5 digest: f727dc3daca2fd1cbe6eba9efb4b6ea1
+V2 Signer: key algorithm: RSA
+V2 Signer: key size (bits): 2048
+V2 Signer: public key SHA-256 digest: ad4f61009769c37f8fc6c55332f362a6de2094e7c843010723dd8eb00995dfe0
+V2 Signer: public key SHA-1 digest: ca7ab737aadc2eb88241251ef07c27f65252ec4d
+V2 Signer: public key MD5 digest: 73e0e2291f91647f5a88cdc405d2fc68
+aligned
+package: name='com.enrouteconsultants.app' versionCode='1' versionName='1.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'24'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='com.enrouteconsultants.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Enroute'
+application-label-af:'Enroute'
+application-label-am:'Enroute'
+application-label-ar:'Enroute'
+application-label-as:'Enroute'
+application-label-az:'Enroute'
+application-label-be:'Enroute'
+application-label-bg:'Enroute'
+application-label-bn:'Enroute'
+application-label-bs:'Enroute'
+application-label-ca:'Enroute'
+application-label-cs:'Enroute'
+application-label-da:'Enroute'
+application-label-de:'Enroute'
+application-label-el:'Enroute'
+application-label-en-AU:'Enroute'
+application-label-en-CA:'Enroute'
+application-label-en-GB:'Enroute'
+application-label-en-IN:'Enroute'
+application-label-en-XC:'Enroute'
+application-label-es:'Enroute'
+application-label-es-419:'Enroute'
+application-label-es-US:'Enroute'
+application-label-et:'Enroute'
+application-label-eu:'Enroute'
+application-label-fa:'Enroute'
+application-label-fi:'Enroute'
+application-label-fil:'Enroute'
+application-label-fr:'Enroute'
+application-label-fr-CA:'Enroute'
+application-label-gl:'Enroute'
+application-label-gu:'Enroute'
+application-label-he:'Enroute'
+application-label-hi:'Enroute'
+application-label-hr:'Enroute'
+application-label-hu:'Enroute'
+application-label-hy:'Enroute'
+application-label-id:'Enroute'
+application-label-in:'Enroute'
+application-label-is:'Enroute'
+application-label-it:'Enroute'
+application-label-iw:'Enroute'
+application-label-ja:'Enroute'
+application-label-ka:'Enroute'
+application-label-kk:'Enroute'
+application-label-km:'Enroute'
+application-label-kn:'Enroute'
+application-label-ko:'Enroute'
+application-label-ky:'Enroute'
+application-label-lo:'Enroute'
+application-label-lt:'Enroute'
+application-label-lv:'Enroute'
+application-label-mk:'Enroute'
+application-label-ml:'Enroute'
+application-label-mn:'Enroute'
+application-label-mr:'Enroute'
+application-label-ms:'Enroute'
+application-label-my:'Enroute'
+application-label-nb:'Enroute'
+application-label-ne:'Enroute'
+application-label-nl:'Enroute'
+application-label-no:'Enroute'
+application-label-or:'Enroute'
+application-label-pa:'Enroute'
+application-label-pl:'Enroute'
+application-label-pt:'Enroute'
+application-label-pt-BR:'Enroute'
+application-label-pt-PT:'Enroute'
+application-label-ro:'Enroute'
+application-label-ru:'Enroute'
+application-label-si:'Enroute'
+application-label-sk:'Enroute'
+application-label-sl:'Enroute'
+application-label-sq:'Enroute'
+application-label-sr:'Enroute'
+application-label-sr-Latn:'Enroute'
+application-label-sv:'Enroute'
+application-label-sw:'Enroute'
+application-label-ta:'Enroute'
+application-label-te:'Enroute'
+application-label-th:'Enroute'
+application-label-tl:'Enroute'
+application-label-tr:'Enroute'
+application-label-uk:'Enroute'
+application-label-ur:'Enroute'
+application-label-uz:'Enroute'
+application-label-vi:'Enroute'
+application-label-zh-CN:'Enroute'
+application-label-zh-HK:'Enroute'
+application-label-zh-TW:'Enroute'
+application-label-zu:'Enroute'
+application-icon-160:'res/BW.xml'
+application-icon-240:'res/BW.xml'
+application-icon-320:'res/BW.xml'
+application-icon-480:'res/BW.xml'
+application-icon-640:'res/BW.xml'
+application-icon-65534:'res/BW.xml'
+application-icon-65535:'res/BW.xml'
+application: label='Enroute' icon='res/BW.xml'
+launchable-activity: name='com.google.androidbrowserhelper.trusted.LauncherActivity'  label='' icon=''
+feature-group: label=''
+  uses-feature: name='android.hardware.faketouch'
+  uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'
+main
+other-activities
+other-receivers
+supports-screens: 'small' 'normal' 'large' 'xlarge'
+supports-any-density: 'true'
+locales: '--_--' 'af' 'am' 'ar' 'as' 'az' 'be' 'bg' 'bn' 'bs' 'ca' 'cs' 'da' 'de' 'el' 'en-AU' 'en-CA' 'en-GB' 'en-IN' 'en-XC' 'es' 'es-419' 'es-US' 'et' 'eu' 'fa' 'fi' 'fil' 'fr' 'fr-CA' 'gl' 'gu' 'he' 'hi' 'hr' 'hu' 'hy' 'id' 'in' 'is' 'it' 'iw' 'ja' 'ka' 'kk' 'km' 'kn' 'ko' 'ky' 'lo' 'lt' 'lv' 'mk' 'ml' 'mn' 'mr' 'ms' 'my' 'nb' 'ne' 'nl' 'no' 'or' 'pa' 'pl' 'pt' 'pt-BR' 'pt-PT' 'ro' 'ru' 'si' 'sk' 'sl' 'sq' 'sr' 'sr-Latn' 'sv' 'sw' 'ta' 'te' 'th' 'tl' 'tr' 'uk' 'ur' 'uz' 'vi' 'zh-CN' 'zh-HK' 'zh-TW' 'zu'
+densities: '160' '240' '320' '480' '640' '65534' '65535'
